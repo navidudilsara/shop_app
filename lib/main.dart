@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:shop_app/screens/tabs_screen.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-final theme = ThemeData().copyWith(
+final theme = ThemeData.dark(useMaterial3: true).copyWith(
   brightness: Brightness.dark,
   appBarTheme: const AppBarTheme(
+    iconTheme: IconThemeData(color: Colors.white),
     toolbarHeight: 75,
     backgroundColor: Color(0xFF282424),
     titleTextStyle: TextStyle(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shop_app/screens/add_item_screen.dart';
 
 class InventoryScreen extends StatefulWidget {
   const InventoryScreen({super.key});
@@ -17,24 +18,33 @@ class _InventoryScreenState extends State<InventoryScreen> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6),
             child: ElevatedButton.icon(
-              onPressed: () {},
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => const AddItemScreen(),
+                  ),
+                );
+              },
               label: const Text(
-                'Manage',
+                'Add Item',
                 style: TextStyle(
-                  color: Color(0xFF4A4459),
+                  color: Color.fromARGB(255, 50, 50, 50),
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
                 ),
               ),
               icon: const Icon(
-                Icons.inventory_2_outlined,
-                color: Color.fromARGB(255, 37, 34, 44),
-                weight: 20,
+                Icons.add,
+                color: Color.fromARGB(255, 50, 50, 50),
+              ),
+              style: const ButtonStyle(
+                backgroundColor: WidgetStatePropertyAll(Colors.white),
               ),
             ),
           ),
         ],
       ),
+
       body: const Center(
         child: Text('Inventory', style: TextStyle(color: Colors.white)),
       ),

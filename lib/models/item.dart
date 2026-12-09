@@ -4,7 +4,7 @@ import 'package:uuid/uuid.dart';
 
 const uuid = Uuid();
 
-enum PriceModel {quantity, weight, volume, fraction}
+enum PriceModel {unit, weight, volume, fraction}
 
 class Item {
   Item({
