@@ -2,6 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:shop_app/screens/tabs_screen.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+final _borderStyle = OutlineInputBorder(
+  borderRadius: const BorderRadius.all(Radius.circular(8)),
+  borderSide: BorderSide(
+    color: const Color(0xFF888888).withValues(alpha: 0.65),
+    width: 2,
+  ),
+);
+
+final _errorBorderStyle = OutlineInputBorder(
+  borderRadius: const BorderRadius.all(Radius.circular(8)),
+  borderSide: BorderSide(
+    color: const Color.fromARGB(255, 224, 58, 58).withValues(alpha: 0.65),
+    width: 2,
+  ),
+);
+
 final theme = ThemeData.dark(useMaterial3: true).copyWith(
   brightness: Brightness.dark,
   appBarTheme: const AppBarTheme(
@@ -31,6 +47,16 @@ final theme = ThemeData.dark(useMaterial3: true).copyWith(
     iconTheme: const WidgetStateProperty.fromMap({
       WidgetState.any: IconThemeData(color: Color(0xFFEAE7F2)),
     }),
+  ),
+  inputDecorationTheme: InputDecorationTheme(
+    filled: true,
+    fillColor: const Color(0xFF3D3D3D),
+    border: _borderStyle,
+    enabledBorder: _borderStyle,
+    focusedBorder: _borderStyle,
+    focusedErrorBorder: _errorBorderStyle,
+    errorBorder: _errorBorderStyle,
+    disabledBorder: _borderStyle,
   ),
 );
 

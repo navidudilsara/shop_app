@@ -8,7 +8,7 @@ enum PriceModel {unit, weight, volume, fraction}
 
 class Item {
   Item({
-    required this.title,
+    required this.name,
     required this.image,
     required this.priceModel,
     required this.wholesalePrice,
@@ -17,7 +17,7 @@ class Item {
   }) : id = uuid.v4();
 
   String id;
-  String title;
+  String name;
   File image;
   PriceModel priceModel;
   int wholesalePrice;

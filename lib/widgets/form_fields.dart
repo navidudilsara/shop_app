@@ -1,9 +1,112 @@
+import 'dart:io';
+
+import 'package:image_cropper/image_cropper.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shop_app/models/item.dart';
 
+class ImageInput extends StatefulWidget {
+  const ImageInput({super.key, required this.onPickImage});
+
+  final void Function(File) onPickImage;
+
+  @override
+  State<ImageInput> createState() => _ImageInputState();
+}
+
+class _ImageInputState extends State<ImageInput> {
+  File? _image;
+  bool hasPickedImage = false;
+
+  void _pickImage() async {
+    final imagePicker = ImagePicker();
+    final pickedImage = await imagePicker.pickImage(
+      source: ImageSource.gallery,
+    );
+
+    if (pickedImage == null) {
+      return;
+    }
+
+    final croppedImage = await ImageCropper().cropImage(
+      sourcePath: pickedImage.path,
+      aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
+      uiSettings: [
+        AndroidUiSettings(toolbarTitle: 'Crop Image', lockAspectRatio: true),
+      ],
+    );
+
+    if (croppedImage == null) {
+      return;
+    }
+
+    hasPickedImage = true;
+
+    setState(() {
+      _image = File(croppedImage.path);
+    });
+
+    widget.onPickImage(_image!);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    Widget content = Center(
+      child: TextButton.icon(
+        onPressed: _pickImage,
+        label: const Text(
+          'Upload Image',
+          style: TextStyle(
+            color: Color.fromARGB(255, 226, 226, 226),
+            fontSize: 15,
+          ),
+        ),
+        icon: const Icon(
+          Icons.add_photo_alternate_outlined,
+          size: 20,
+          color: Color.fromARGB(255, 226, 226, 226),
+        ),
+        style: const ButtonStyle(
+          backgroundColor: WidgetStatePropertyAll(
+            Color.fromARGB(199, 56, 87, 173),
+          ),
+        ),
+      ),
+    );
+
+    if (_image != null) {
+      content = GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: _pickImage,
+        child: Image.file(_image!),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 60, vertical: 10),
+      child: AspectRatio(
+        aspectRatio: 1,
+        child: Container(
+          decoration: BoxDecoration(
+            color: const Color.fromARGB(131, 65, 55, 55),
+            borderRadius: const BorderRadius.all(Radius.circular(10)),
+            border: Border.all(
+              color: const Color.fromARGB(126, 107, 105, 105),
+              width: 1,
+            ),
+          ),
+          child: content,
+        ),
+      ),
+    );
+  }
+}
+
 class NameInputField extends StatelessWidget {
-  const NameInputField({super.key});
+  const NameInputField({super.key, required this.onTitleSaved});
+
+  final Function(String?) onTitleSaved;
 
   @override
   Widget build(BuildContext context) {
@@ -25,32 +128,28 @@ class NameInputField extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 15),
           child: TextFormField(
+            textCapitalization: TextCapitalization.words,
+            maxLength: 30,
+            onSaved: onTitleSaved,
+            validator: (value) {
+              if (value == null ||
+                  value.isEmpty ||
+                  value.trim().length <= 1 ||
+                  value.trim().length > 50) {
+                return 'Must be between 1 and 30 characters.';
+              }
+              return null;
+            },
             style: GoogleFonts.plusJakartaSans(
               color: const Color.fromARGB(255, 211, 211, 211),
               fontSize: 15,
               fontWeight: FontWeight.w500,
             ),
-            decoration: InputDecoration(
+            decoration: const InputDecoration(
               hintText: 'e.g:- Brown Sugar',
-              hintStyle: const TextStyle(
+              hintStyle: TextStyle(
                 fontSize: 14,
                 color: Color.fromARGB(110, 255, 255, 255),
-              ),
-              filled: true,
-              fillColor: const Color(0xFF3D3D3D),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: const BorderRadius.all(Radius.circular(8)),
-                borderSide: BorderSide(
-                  color: const Color(0xFF888888).withValues(alpha: 0.65),
-                  width: 2,
-                ),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: const BorderRadius.all(Radius.circular(8)),
-                borderSide: BorderSide(
-                  color: const Color(0xFF888888).withValues(alpha: 0.65),
-                  width: 2,
-                ),
               ),
             ),
           ),
@@ -61,7 +160,9 @@ class NameInputField extends StatelessWidget {
 }
 
 class PriceModelDropdown extends StatefulWidget {
-  const PriceModelDropdown({super.key});
+  const PriceModelDropdown({super.key, required this.onPriceModelSaved});
+
+  final Function(PriceModel?) onPriceModelSaved;
 
   @override
   State<PriceModelDropdown> createState() => _PriceModelDropdownState();
@@ -90,29 +191,14 @@ class _PriceModelDropdownState extends State<PriceModelDropdown> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 15),
           child: DropdownButtonFormField(
+            onSaved: widget.onPriceModelSaved,
             dropdownColor: const Color(0xFF3D3D3D),
             borderRadius: BorderRadius.circular(10),
-            decoration: InputDecoration(
+            decoration: const InputDecoration(
               hintText: 'e.g:- Brown Sugar',
-              hintStyle: const TextStyle(
+              hintStyle: TextStyle(
                 fontSize: 14,
                 color: Color.fromARGB(110, 255, 255, 255),
-              ),
-              filled: true,
-              fillColor: const Color(0xFF3D3D3D),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: const BorderRadius.all(Radius.circular(8)),
-                borderSide: BorderSide(
-                  color: const Color(0xFF888888).withValues(alpha: 0.65),
-                  width: 2,
-                ),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: const BorderRadius.all(Radius.circular(8)),
-                borderSide: BorderSide(
-                  color: const Color(0xFF888888).withValues(alpha: 0.65),
-                  width: 2,
-                ),
               ),
             ),
             items: [
@@ -145,7 +231,9 @@ class _PriceModelDropdownState extends State<PriceModelDropdown> {
 }
 
 class WholesaleInputField extends StatelessWidget {
-  const WholesaleInputField({super.key});
+  const WholesaleInputField({super.key, required this.onWholeSaleSaved});
+
+  final void Function(String?) onWholeSaleSaved;
 
   @override
   Widget build(BuildContext context) {
@@ -167,13 +255,24 @@ class WholesaleInputField extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 15),
           child: TextFormField(
+            keyboardType: TextInputType.number,
+            onSaved: onWholeSaleSaved,
+            validator: (value) {
+              if (value == null ||
+                  value.isEmpty ||
+                  int.tryParse(value) == null ||
+                  int.tryParse(value)! <= 0) {
+                return 'Enter a valid number.';
+              }
+              return null;
+            },
             style: GoogleFonts.inter(
               color: const Color.fromARGB(255, 211, 211, 211),
               fontSize: 15,
               fontWeight: FontWeight.w500,
             ),
-            decoration: InputDecoration(
-              prefixIcon: const Padding(
+            decoration: const InputDecoration(
+              prefixIcon: Padding(
                 padding: EdgeInsets.fromLTRB(15, 0, 0, 0),
                 child: Align(
                   alignment: Alignment.centerLeft,
@@ -190,25 +289,9 @@ class WholesaleInputField extends StatelessWidget {
                 ),
               ),
               hintText: '100',
-              hintStyle: const TextStyle(
+              hintStyle: TextStyle(
                 fontSize: 14,
                 color: Color.fromARGB(110, 255, 255, 255),
-              ),
-              filled: true,
-              fillColor: const Color(0xFF3D3D3D),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: const BorderRadius.all(Radius.circular(8)),
-                borderSide: BorderSide(
-                  color: const Color(0xFF888888).withValues(alpha: 0.65),
-                  width: 2,
-                ),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: const BorderRadius.all(Radius.circular(8)),
-                borderSide: BorderSide(
-                  color: const Color(0xFF888888).withValues(alpha: 0.65),
-                  width: 2,
-                ),
               ),
             ),
           ),
@@ -219,7 +302,9 @@ class WholesaleInputField extends StatelessWidget {
 }
 
 class RetailInputField extends StatelessWidget {
-  const RetailInputField({super.key});
+  const RetailInputField({super.key, required this.onRetailPriceSaved});
+
+  final void Function(String?) onRetailPriceSaved;
 
   @override
   Widget build(BuildContext context) {
@@ -241,13 +326,24 @@ class RetailInputField extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 15),
           child: TextFormField(
+            keyboardType: TextInputType.number,
+            onSaved: onRetailPriceSaved,
+            validator: (value) {
+              if (value == null ||
+                  value.isEmpty ||
+                  int.tryParse(value) == null ||
+                  int.tryParse(value)! <= 0) {
+                return 'Enter a valid number.';
+              }
+              return null;
+            },
             style: GoogleFonts.inter(
               color: const Color.fromARGB(255, 211, 211, 211),
               fontSize: 15,
               fontWeight: FontWeight.w500,
             ),
-            decoration: InputDecoration(
-              prefixIcon: const Padding(
+            decoration: const InputDecoration(
+              prefixIcon: Padding(
                 padding: EdgeInsets.fromLTRB(15, 0, 0, 0),
                 child: Align(
                   alignment: Alignment.centerLeft,
@@ -264,25 +360,9 @@ class RetailInputField extends StatelessWidget {
                 ),
               ),
               hintText: '120',
-              hintStyle: const TextStyle(
+              hintStyle: TextStyle(
                 fontSize: 14,
                 color: Color.fromARGB(110, 255, 255, 255),
-              ),
-              filled: true,
-              fillColor: const Color(0xFF3D3D3D),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: const BorderRadius.all(Radius.circular(8)),
-                borderSide: BorderSide(
-                  color: const Color(0xFF888888).withValues(alpha: 0.65),
-                  width: 2,
-                ),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: const BorderRadius.all(Radius.circular(8)),
-                borderSide: BorderSide(
-                  color: const Color(0xFF888888).withValues(alpha: 0.65),
-                  width: 2,
-                ),
               ),
             ),
           ),
@@ -292,8 +372,19 @@ class RetailInputField extends StatelessWidget {
   }
 }
 
-class ExpireDatePicker extends StatelessWidget {
-  const ExpireDatePicker({super.key});
+class ExpireDatePicker extends StatefulWidget {
+  const ExpireDatePicker({super.key, required this.onPickExpireDate});
+
+  final void Function(DateTime?) onPickExpireDate;
+
+  @override
+  State<ExpireDatePicker> createState() => _ExpireDatePickerState();
+}
+
+class _ExpireDatePickerState extends State<ExpireDatePicker> {
+  final now = DateTime.now();
+  DateTime _expireDate = DateTime.now();
+  bool _hasPickedDate = false;
 
   @override
   Widget build(BuildContext context) {
@@ -315,6 +406,31 @@ class ExpireDatePicker extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 15),
           child: TextFormField(
+            onSaved: (value) {
+              widget.onPickExpireDate(_expireDate);
+            },
+            validator: (value) {
+              if (!_hasPickedDate || value == null) {
+                return 'Please pick a expire date.';
+              }
+              return null;
+            },
+            readOnly: true,
+            onTap: () async {
+              final today = DateTime(now.year, now.month, now.day);
+              final date = await showDatePicker(
+                context: context,
+                firstDate: today,
+                lastDate: DateTime(now.year + 10, now.month, now.day),
+                initialDate: _expireDate,
+              );
+              if (date != null) {
+                setState(() {
+                  _expireDate = date;
+                  _hasPickedDate = true;
+                });
+              }
+            },
             style: GoogleFonts.inter(
               color: const Color.fromARGB(255, 211, 211, 211),
               fontSize: 15,
@@ -322,26 +438,13 @@ class ExpireDatePicker extends StatelessWidget {
             ),
             decoration: InputDecoration(
               suffixIcon: const Icon(Icons.calendar_month_rounded),
-              hintText: '12 Dec, 2026',
-              hintStyle: const TextStyle(
+              hintText:
+                  '${_expireDate.year}/${_expireDate.month}/${_expireDate.day}',
+              hintStyle: TextStyle(
                 fontSize: 14,
-                color: Color.fromARGB(110, 255, 255, 255),
-              ),
-              filled: true,
-              fillColor: const Color(0xFF3D3D3D),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: const BorderRadius.all(Radius.circular(8)),
-                borderSide: BorderSide(
-                  color: const Color(0xFF888888).withValues(alpha: 0.65),
-                  width: 2,
-                ),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: const BorderRadius.all(Radius.circular(8)),
-                borderSide: BorderSide(
-                  color: const Color(0xFF888888).withValues(alpha: 0.65),
-                  width: 2,
-                ),
+                color: _hasPickedDate
+                    ? const Color.fromARGB(255, 211, 211, 211)
+                    : const Color.fromARGB(110, 255, 255, 255),
               ),
             ),
           ),
