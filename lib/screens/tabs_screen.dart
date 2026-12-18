@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shop_app/screens/debt_screen.dart';
 import 'package:shop_app/screens/home_screen.dart';
-import 'package:shop_app/screens/inventory_screen.dart';
+import 'package:shop_app/screens/stock_screen.dart';
+import 'package:shop_app/screens/item_screen.dart';
 import 'package:shop_app/screens/sell_screen.dart';
 import 'package:flutter/services.dart';
 
@@ -28,14 +29,18 @@ class _TabsScreenState extends State<TabsScreen> {
     Widget activeScreen = const HomeScreen();
 
     if (_selectedPageIndex == 1) {
-      activeScreen = const InventoryScreen();
+      activeScreen = const ItemScreen();
     }
 
     if (_selectedPageIndex == 2) {
-      activeScreen = const DebtScreen();
+      activeScreen = const StockScreen();
     }
 
     if (_selectedPageIndex == 3) {
+      activeScreen = const DebtScreen();
+    }
+
+    if (_selectedPageIndex == 4) {
       activeScreen = const SellScreen();
     }
 
@@ -51,9 +56,14 @@ class _TabsScreenState extends State<TabsScreen> {
             label: 'Home',
           ),
           const NavigationDestination(
+            icon: Icon(Icons.featured_play_list_outlined),
+            selectedIcon: Icon(Icons.featured_play_list),
+            label: 'Items',
+          ),
+          const NavigationDestination(
             icon: Icon(Icons.fact_check_outlined),
             selectedIcon: Icon(Icons.fact_check),
-            label: 'Inventory',
+            label: 'Stock',
           ),
           const NavigationDestination(
             icon: Icon(Icons.account_box_outlined),

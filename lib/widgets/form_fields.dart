@@ -194,13 +194,6 @@ class _PriceModelDropdownState extends State<PriceModelDropdown> {
             onSaved: widget.onPriceModelSaved,
             dropdownColor: const Color(0xFF3D3D3D),
             borderRadius: BorderRadius.circular(10),
-            decoration: const InputDecoration(
-              hintText: 'e.g:- Brown Sugar',
-              hintStyle: TextStyle(
-                fontSize: 14,
-                color: Color.fromARGB(110, 255, 255, 255),
-              ),
-            ),
             items: [
               const DropdownMenuItem(
                 value: PriceModel.unit,
@@ -223,6 +216,68 @@ class _PriceModelDropdownState extends State<PriceModelDropdown> {
               _selectedPriceModel = value!;
             },
             initialValue: _selectedPriceModel,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class ItemCategoryDropdown extends StatefulWidget {
+  const ItemCategoryDropdown({super.key, required this.onItemCategorySaved});
+
+  final Function(ItemCategory?) onItemCategorySaved;
+
+  @override
+  State<ItemCategoryDropdown> createState() => _ItemCategoryDropdownState();
+}
+
+class _ItemCategoryDropdownState extends State<ItemCategoryDropdown> {
+  ItemCategory? _selectedItemCategory = ItemCategory.vegetables;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 15),
+          child: Text(
+            'Category',
+            style: GoogleFonts.plusJakartaSans(
+              color: const Color.fromARGB(255, 211, 211, 211),
+              fontSize: 17,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 15),
+          child: DropdownButtonFormField(
+            onSaved: widget.onItemCategorySaved,
+            dropdownColor: const Color(0xFF3D3D3D),
+            borderRadius: BorderRadius.circular(10),
+            // decoration: const InputDecoration(
+            //   hintText: 'e.g:- Brown Sugar',
+            //   hintStyle: TextStyle(
+            //     fontSize: 14,
+            //     color: Color.fromARGB(110, 255, 255, 255),
+            //   ),
+            // ),
+            items: [
+              for (final itemCategory in ItemCategory.values)
+                DropdownMenuItem(
+                  value: itemCategory,
+                  child: Text(
+                    '${itemCategory.name[0].toUpperCase()}${itemCategory.name.substring(1)}',
+                  ),
+                ),
+            ],
+            onChanged: (value) {
+              _selectedItemCategory = value!;
+            },
+            initialValue: _selectedItemCategory,
           ),
         ),
       ],

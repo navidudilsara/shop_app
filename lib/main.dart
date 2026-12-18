@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shop_app/screens/tabs_screen.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -60,6 +61,10 @@ final theme = ThemeData.dark(useMaterial3: true).copyWith(
   ),
 );
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+
   runApp(MaterialApp(theme: theme, home: const TabsScreen()));
 }
