@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:shop_app/databases/shop_database.dart';
 import 'package:shop_app/models/item.dart';
-import 'package:shop_app/screens/add_item_screen.dart';
 import 'package:shop_app/widgets/item_widget.dart';
 
 class StockScreen extends StatefulWidget {
