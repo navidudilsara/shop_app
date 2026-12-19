@@ -88,7 +88,7 @@ class _StockScreenState extends State<StockScreen> {
                   width: itemWidth,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: ItemWidget(item: item),
+                    child: ItemWidget(item: item, updateItemsScreen: () {}),
                   ),
                 );
               },

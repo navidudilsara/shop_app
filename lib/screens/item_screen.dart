@@ -41,9 +41,15 @@ class _ItemScreenState extends State<ItemScreen> {
 
   ItemCategory? selectedCategory;
 
+  void _updateItemsScreen() {
+    setState(() {
+      itemsList();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    List itemsList = _items;
+    List itemList = _items;
 
     void onSelectCategory(ItemCategory? selectedItemCategory) {
       setState(() {
@@ -51,7 +57,7 @@ class _ItemScreenState extends State<ItemScreen> {
       });
     }
 
-    final filteredItemList = itemsList.where((item) {
+    final filteredItemList = itemList.where((item) {
       if (selectedCategory == null) {
         return true;
       }
@@ -60,54 +66,73 @@ class _ItemScreenState extends State<ItemScreen> {
 
     Widget content = const Center(child: CircularProgressIndicator());
     if (!_isLoading) {
-      content = Expanded(
-        child: MasonryGridView.builder(
-          gridDelegate: const SliverSimpleGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
+      if (filteredItemList.isEmpty) {
+        content = const Expanded(
+          child: Padding(
+            padding: EdgeInsets.all(30),
+            child: Center(
+              child: Text(
+                'No items were found in this category.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w400),
+              ),
+            ),
           ),
-          mainAxisSpacing: 20,
-          padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
-          itemCount: filteredItemList.length,
-          itemBuilder: (context, index) {
-            PriceModel? priceModel;
-            if (filteredItemList[index]['priceModel'] == 'unit') {
-              priceModel = PriceModel.unit;
-            }
-            if (filteredItemList[index]['priceModel'] == 'weight') {
-              priceModel = PriceModel.weight;
-            }
-            if (filteredItemList[index]['priceModel'] == 'volume') {
-              priceModel = PriceModel.volume;
-            }
-            if (filteredItemList[index]['priceModel'] == 'fraction') {
-              priceModel = PriceModel.fraction;
-            }
+        );
+      } else {
+        content = Expanded(
+          child: MasonryGridView.builder(
+            gridDelegate: const SliverSimpleGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+            ),
+            mainAxisSpacing: 20,
+            padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
+            itemCount: filteredItemList.length,
+            itemBuilder: (context, index) {
+              PriceModel? priceModel;
+              if (filteredItemList[index]['priceModel'] == 'unit') {
+                priceModel = PriceModel.unit;
+              }
+              if (filteredItemList[index]['priceModel'] == 'weight') {
+                priceModel = PriceModel.weight;
+              }
+              if (filteredItemList[index]['priceModel'] == 'volume') {
+                priceModel = PriceModel.volume;
+              }
+              if (filteredItemList[index]['priceModel'] == 'fraction') {
+                priceModel = PriceModel.fraction;
+              }
 
-            ItemCategory? itemCategory;
+              ItemCategory? itemCategory;
 
-            if (filteredItemList[index]['category'] == 'sweets') {
-              itemCategory = ItemCategory.sweets;
-            }
-            if (filteredItemList[index]['category'] == 'vegetables') {
-              itemCategory = ItemCategory.vegetables;
-            }
-            if (filteredItemList[index]['category'] == 'biscuits') {
-              itemCategory = ItemCategory.biscuits;
-            }
+              if (filteredItemList[index]['category'] == 'sweets') {
+                itemCategory = ItemCategory.sweets;
+              }
+              if (filteredItemList[index]['category'] == 'vegetables') {
+                itemCategory = ItemCategory.vegetables;
+              }
+              if (filteredItemList[index]['category'] == 'biscuits') {
+                itemCategory = ItemCategory.biscuits;
+              }
 
-            Item item = Item(
-              name: filteredItemList[index]['name'],
-              image: File(filteredItemList[index]['imagePath']),
-              priceModel: priceModel!,
-              category: itemCategory!,
-            );
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: ItemWidget(item: item),
-            );
-          },
-        ),
-      );
+              Item item = Item(
+                id: filteredItemList[index]['id'],
+                name: filteredItemList[index]['name'],
+                image: File(filteredItemList[index]['imagePath']),
+                priceModel: priceModel!,
+                category: itemCategory!,
+              );
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: ItemWidget(
+                  item: item,
+                  updateItemsScreen: _updateItemsScreen,
+                ),
+              );
+            },
+          ),
+        );
+      }
     }
 
     return Scaffold(
@@ -117,12 +142,15 @@ class _ItemScreenState extends State<ItemScreen> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6),
             child: ElevatedButton.icon(
-              onPressed: () {
-                Navigator.of(context).push(
+              onPressed: () async {
+                final isAdded = await Navigator.of(context).push(
                   MaterialPageRoute(
                     builder: (context) => const AddItemScreen(),
                   ),
                 );
+                if (isAdded == true) {
+                  itemsList();
+                }
               },
               label: const Text(
                 'Add Item',

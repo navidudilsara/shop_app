@@ -36,10 +36,11 @@ class CategorySelector extends StatelessWidget {
               avatar: isAll ? null : Icon(icon),
               selected: isSelected,
               showCheckmark: false,
+              selectedColor: const Color.fromARGB(153, 17, 100, 243),
               labelStyle: TextStyle(
                 color: isSelected
                     ? Colors.white
-                    : const Color.fromARGB(255, 248, 205, 76),
+                    : const Color.fromARGB(255, 122, 175, 255),
               ),
               onSelected: (selected) {
                 if (selected) {

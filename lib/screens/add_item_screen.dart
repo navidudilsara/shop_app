@@ -88,7 +88,7 @@ class _AddItemScreenState extends State<AddItemScreen> {
         if (!mounted) {
           return;
         }
-        Navigator.of(context).pop();
+        Navigator.of(context).pop(true);
       }
     }
   }
