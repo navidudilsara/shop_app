@@ -82,15 +82,17 @@ class _ItemEditScreenState extends State<ItemEditScreen> {
 
         final shopDb = ShopDatabase();
         final db = await shopDb.database;
-        db.update('items',
-        {
-          'imagePath': copiedImage.path,
-          'name': _name,
-          'priceModel': _priceModel!.name,
-          'category': _itemCategory!.name
-        },
-         where: 'id = ?',
-        whereArgs: [_id]);
+        db.update(
+          'items',
+          {
+            'imagePath': copiedImage.path,
+            'name': _name,
+            'priceModel': _priceModel!.name,
+            'category': _itemCategory!.name,
+          },
+          where: 'id = ?',
+          whereArgs: [_id],
+        );
 
         if (!mounted) {
           return;
@@ -124,7 +126,7 @@ class _ItemEditScreenState extends State<ItemEditScreen> {
             ),
             InkWell(
               onTap: () {
-                deleteItem(context);
+                Navigator.of(dialogContext).pop(true);
               },
               child: Container(
                 padding: const EdgeInsets.all(10),
@@ -227,8 +229,14 @@ class _ItemEditScreenState extends State<ItemEditScreen> {
                   spacing: 15,
                   children: [
                     NameInputField(onNameSaved: _onNameSaved, name: _name),
-                    PriceModelDropdown(onPriceModelSaved: _onPriceModelSaved, priceModel: _priceModel),
-                    ItemCategoryDropdown(onItemCategorySaved: _onCategorySaved, category: _itemCategory,),
+                    PriceModelDropdown(
+                      onPriceModelSaved: _onPriceModelSaved,
+                      priceModel: _priceModel,
+                    ),
+                    ItemCategoryDropdown(
+                      onItemCategorySaved: _onCategorySaved,
+                      category: _itemCategory,
+                    ),
                     const SizedBox(height: 30),
                     Padding(
                       padding: const EdgeInsets.symmetric(

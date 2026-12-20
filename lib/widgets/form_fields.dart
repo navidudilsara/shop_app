@@ -34,9 +34,12 @@ class _ImageInputState extends State<ImageInput> {
     final imagePicker = ImagePicker();
     final pickedImage = await imagePicker.pickImage(
       source: ImageSource.gallery,
+      maxHeight: 1080,
+      maxWidth: 1080,
+      imageQuality: 75,
     );
 
-    if (pickedImage == null) {
+    if (pickedImage == null || !context.mounted) {
       return;
     }
 
