@@ -112,7 +112,7 @@ class _AddItemScreenState extends State<AddItemScreen> {
                 child: Column(
                   spacing: 15,
                   children: [
-                    NameInputField(onTitleSaved: _onNameSaved),
+                    NameInputField(onNameSaved: _onNameSaved),
                     PriceModelDropdown(onPriceModelSaved: _onPriceModelSaved),
                     ItemCategoryDropdown(onItemCategorySaved: _onCategorySaved),
                     const SizedBox(height: 30),

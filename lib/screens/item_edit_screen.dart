@@ -1,12 +1,104 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shop_app/databases/shop_database.dart';
 import 'package:shop_app/models/item.dart';
+import 'package:shop_app/widgets/form_fields.dart';
+import 'package:path/path.dart' as path;
+import 'package:path_provider/path_provider.dart' as syspaths;
 
-class ItemEditScreen extends StatelessWidget {
+class ItemEditScreen extends StatefulWidget {
   const ItemEditScreen({super.key, required this.item});
 
   final Item item;
+
+  @override
+  State<ItemEditScreen> createState() => _ItemEditScreenState();
+}
+
+class _ItemEditScreenState extends State<ItemEditScreen> {
+  final _formKey = GlobalKey<FormState>();
+
+  String? _id;
+
+  File? _image;
+
+  String? _name;
+
+  PriceModel? _priceModel;
+
+  ItemCategory? _itemCategory;
+
+  @override
+  void initState() {
+    super.initState();
+    _id = widget.item.id;
+    _image = widget.item.image;
+    _name = widget.item.name;
+    _priceModel = widget.item.priceModel;
+    _itemCategory = widget.item.category;
+  }
+
+  void _onPickImage(File? image) {
+    _image = image;
+  }
+
+  void _onNameSaved(String? name) {
+    _name = name;
+  }
+
+  void _onPriceModelSaved(PriceModel? model) {
+    _priceModel = model;
+  }
+
+  void _onCategorySaved(ItemCategory? category) {
+    _itemCategory = category;
+  }
+
+  void _saveItem() async {
+    if (_formKey.currentState!.validate()) {
+      if (_image == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Please upload an image',
+              style: GoogleFonts.plusJakartaSans(
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+              ),
+            ),
+            dismissDirection: DismissDirection.horizontal,
+            duration: const Duration(seconds: 2),
+            backgroundColor: const Color.fromARGB(255, 185, 24, 24),
+          ),
+        );
+      } else {
+        _formKey.currentState!.save();
+
+        final appDir = await syspaths.getApplicationDocumentsDirectory();
+        final fileName = path.basename(_image!.path);
+        final copiedImage = await _image!.copy('${appDir.path}/$fileName');
+
+        final shopDb = ShopDatabase();
+        final db = await shopDb.database;
+        db.update('items',
+        {
+          'imagePath': copiedImage.path,
+          'name': _name,
+          'priceModel': _priceModel!.name,
+          'category': _itemCategory!.name
+        },
+         where: 'id = ?',
+        whereArgs: [_id]);
+
+        if (!mounted) {
+          return;
+        }
+        Navigator.of(context).pop(true);
+      }
+    }
+  }
 
   void deleteItem(BuildContext context) async {
     final shouldDelete = await showDialog(
@@ -17,7 +109,7 @@ class ItemEditScreen extends StatelessWidget {
             fontSize: 16,
             fontWeight: FontWeight.bold,
           ),
-          content: Text('Delete \'${item.name}\'?'),
+          content: Text('Delete \'${widget.item.name}\'?'),
           contentPadding: const EdgeInsets.all(20),
           backgroundColor: const Color.fromARGB(255, 34, 35, 36),
           actions: [
@@ -72,12 +164,10 @@ class ItemEditScreen extends StatelessWidget {
       return;
     }
 
-    print(item.id);
-
     final isDeleted = await db.delete(
       'items',
       where: 'id = ?',
-      whereArgs: [item.id],
+      whereArgs: [widget.item.id],
     );
 
     if (!context.mounted) {
@@ -94,7 +184,7 @@ class ItemEditScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Edit \'${item.name}\'',
+          'Edit \'${widget.item.name}\'',
           style: const TextStyle(fontSize: 25),
         ),
         actions: [
@@ -121,7 +211,52 @@ class ItemEditScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: const Center(child: Text('Edit')),
+      body: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () {
+          FocusManager.instance.primaryFocus?.unfocus();
+        },
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              ImageInput(onPickImage: _onPickImage, image: _image),
+              const SizedBox(height: 15),
+              Form(
+                key: _formKey,
+                child: Column(
+                  spacing: 15,
+                  children: [
+                    NameInputField(onNameSaved: _onNameSaved, name: _name),
+                    PriceModelDropdown(onPriceModelSaved: _onPriceModelSaved, priceModel: _priceModel),
+                    ItemCategoryDropdown(onItemCategorySaved: _onCategorySaved, category: _itemCategory,),
+                    const SizedBox(height: 30),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 15,
+                      ),
+                      child: ElevatedButton(
+                        onPressed: _saveItem,
+                        style: ElevatedButton.styleFrom(
+                          minimumSize: const Size(double.infinity, 50),
+                          backgroundColor: const Color(0xFFE9E9E9),
+                          foregroundColor: const Color(0xFF282828),
+                          textStyle: GoogleFonts.inter(
+                            color: const Color(0xFF282828),
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        child: const Text('Save Item'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

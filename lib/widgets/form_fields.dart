@@ -7,9 +7,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shop_app/models/item.dart';
 
 class ImageInput extends StatefulWidget {
-  const ImageInput({super.key, required this.onPickImage});
+  const ImageInput({super.key, required this.onPickImage, this.image});
 
   final void Function(File) onPickImage;
+  final File? image;
 
   @override
   State<ImageInput> createState() => _ImageInputState();
@@ -18,6 +19,16 @@ class ImageInput extends StatefulWidget {
 class _ImageInputState extends State<ImageInput> {
   File? _image;
   bool hasPickedImage = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.image == null) {
+      return;
+    }
+    _image = widget.image;
+    hasPickedImage = true;
+  }
 
   void _pickImage() async {
     final imagePicker = ImagePicker();
@@ -45,9 +56,8 @@ class _ImageInputState extends State<ImageInput> {
 
     setState(() {
       _image = File(croppedImage.path);
+      widget.onPickImage(_image!);
     });
-
-    widget.onPickImage(_image!);
   }
 
   @override
@@ -104,9 +114,10 @@ class _ImageInputState extends State<ImageInput> {
 }
 
 class NameInputField extends StatelessWidget {
-  const NameInputField({super.key, required this.onTitleSaved});
+  const NameInputField({super.key, required this.onNameSaved, this.name});
 
-  final Function(String?) onTitleSaved;
+  final Function(String?) onNameSaved;
+  final String? name;
 
   @override
   Widget build(BuildContext context) {
@@ -128,9 +139,10 @@ class NameInputField extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 15),
           child: TextFormField(
+            initialValue: name,
             textCapitalization: TextCapitalization.words,
             maxLength: 30,
-            onSaved: onTitleSaved,
+            onSaved: onNameSaved,
             validator: (value) {
               if (value == null ||
                   value.isEmpty ||
@@ -160,9 +172,14 @@ class NameInputField extends StatelessWidget {
 }
 
 class PriceModelDropdown extends StatefulWidget {
-  const PriceModelDropdown({super.key, required this.onPriceModelSaved});
+  const PriceModelDropdown({
+    super.key,
+    required this.onPriceModelSaved,
+    this.priceModel,
+  });
 
   final Function(PriceModel?) onPriceModelSaved;
+  final PriceModel? priceModel;
 
   @override
   State<PriceModelDropdown> createState() => _PriceModelDropdownState();
@@ -173,6 +190,10 @@ class _PriceModelDropdownState extends State<PriceModelDropdown> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.priceModel != null) {
+      _selectedPriceModel = widget.priceModel!;
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 8,
@@ -224,19 +245,28 @@ class _PriceModelDropdownState extends State<PriceModelDropdown> {
 }
 
 class ItemCategoryDropdown extends StatefulWidget {
-  const ItemCategoryDropdown({super.key, required this.onItemCategorySaved});
+  const ItemCategoryDropdown({
+    super.key,
+    required this.onItemCategorySaved,
+    this.category,
+  });
 
   final Function(ItemCategory?) onItemCategorySaved;
+  final ItemCategory? category;
 
   @override
   State<ItemCategoryDropdown> createState() => _ItemCategoryDropdownState();
 }
 
 class _ItemCategoryDropdownState extends State<ItemCategoryDropdown> {
-  ItemCategory? _selectedItemCategory = ItemCategory.vegetables;
+  ItemCategory _selectedItemCategory = ItemCategory.vegetables;
 
   @override
   Widget build(BuildContext context) {
+    if (widget.category != null) {
+      _selectedItemCategory = widget.category!;
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 8,
