@@ -226,13 +226,13 @@ class _ItemEditScreenState extends State<ItemEditScreen> {
               Form(
                 key: _formKey,
                 child: Column(
-                  spacing: 15,
                   children: [
                     NameInputField(onNameSaved: _onNameSaved, name: _name),
                     PriceModelDropdown(
                       onPriceModelSaved: _onPriceModelSaved,
                       priceModel: _priceModel,
                     ),
+                    const SizedBox(height: 15),
                     ItemCategoryDropdown(
                       onItemCategorySaved: _onCategorySaved,
                       category: _itemCategory,

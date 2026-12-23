@@ -125,6 +125,7 @@ class _ImageInputState extends State<ImageInput> {
       child: AspectRatio(
         aspectRatio: 1,
         child: Container(
+          clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             color: const Color.fromARGB(131, 65, 55, 55),
             borderRadius: const BorderRadius.all(Radius.circular(10)),
@@ -133,7 +134,10 @@ class _ImageInputState extends State<ImageInput> {
               width: 1,
             ),
           ),
-          child: content,
+          child: ClipRRect(
+            borderRadius: BorderRadiusGeometry.circular(9),
+            child: content,
+          ),
         ),
       ),
     );
@@ -343,8 +347,13 @@ class _ItemCategoryDropdownState extends State<ItemCategoryDropdown> {
 }
 
 class WholesaleInputField extends StatelessWidget {
-  const WholesaleInputField({super.key, required this.onWholeSaleSaved});
+  const WholesaleInputField({
+    super.key,
+    required this.perPriceText,
+    required this.onWholeSaleSaved,
+  });
 
+  final String perPriceText;
   final void Function(String?) onWholeSaleSaved;
 
   @override
@@ -356,7 +365,7 @@ class WholesaleInputField extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 15),
           child: Text(
-            'Wholesale Price',
+            'Wholesale Price ($perPriceText)',
             style: GoogleFonts.plusJakartaSans(
               color: const Color.fromARGB(255, 211, 211, 211),
               fontSize: 17,
@@ -414,8 +423,13 @@ class WholesaleInputField extends StatelessWidget {
 }
 
 class RetailInputField extends StatelessWidget {
-  const RetailInputField({super.key, required this.onRetailPriceSaved});
+  const RetailInputField({
+    super.key,
+    required this.onRetailPriceSaved,
+    required this.perPriceText,
+  });
 
+  final String perPriceText;
   final void Function(String?) onRetailPriceSaved;
 
   @override
@@ -427,7 +441,7 @@ class RetailInputField extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 15),
           child: Text(
-            'Retail Price',
+            'Retail Price ($perPriceText)',
             style: GoogleFonts.plusJakartaSans(
               color: const Color.fromARGB(255, 211, 211, 211),
               fontSize: 17,
@@ -496,7 +510,7 @@ class ExpireDatePicker extends StatefulWidget {
 class _ExpireDatePickerState extends State<ExpireDatePicker> {
   final now = DateTime.now();
   DateTime _expireDate = DateTime.now();
-  bool _hasPickedDate = false;
+  bool _hasPickedExpireDate = false;
 
   @override
   Widget build(BuildContext context) {
@@ -522,7 +536,7 @@ class _ExpireDatePickerState extends State<ExpireDatePicker> {
               widget.onPickExpireDate(_expireDate);
             },
             validator: (value) {
-              if (!_hasPickedDate || value == null) {
+              if (!_hasPickedExpireDate || value == null) {
                 return 'Please pick a expire date.';
               }
               return null;
@@ -539,7 +553,7 @@ class _ExpireDatePickerState extends State<ExpireDatePicker> {
               if (date != null) {
                 setState(() {
                   _expireDate = date;
-                  _hasPickedDate = true;
+                  _hasPickedExpireDate = true;
                 });
               }
             },
@@ -551,10 +565,91 @@ class _ExpireDatePickerState extends State<ExpireDatePicker> {
             decoration: InputDecoration(
               suffixIcon: const Icon(Icons.calendar_month_rounded),
               hintText:
-                  '${_expireDate.year}/${_expireDate.month}/${_expireDate.day}',
+                  '${_expireDate.year + 1}/${_expireDate.month}/${_expireDate.day}',
               hintStyle: TextStyle(
                 fontSize: 14,
-                color: _hasPickedDate
+                color: _hasPickedExpireDate
+                    ? const Color.fromARGB(255, 211, 211, 211)
+                    : const Color.fromARGB(110, 255, 255, 255),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class ReceivedDatePicker extends StatefulWidget {
+  const ReceivedDatePicker({super.key, required this.onPickReceivedDate});
+
+  final void Function(DateTime?) onPickReceivedDate;
+
+  @override
+  State<ReceivedDatePicker> createState() => _ReceivedDatePickerState();
+}
+
+class _ReceivedDatePickerState extends State<ReceivedDatePicker> {
+  final now = DateTime.now();
+  DateTime _receivedDate = DateTime.now();
+  bool _hasPickedReceivedDate = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 15),
+          child: Text(
+            'Received Date',
+            style: GoogleFonts.plusJakartaSans(
+              color: const Color.fromARGB(255, 211, 211, 211),
+              fontSize: 17,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 15),
+          child: TextFormField(
+            onSaved: (value) {
+              widget.onPickReceivedDate(_receivedDate);
+            },
+            validator: (value) {
+              if (!_hasPickedReceivedDate || value == null) {
+                return 'Please pick a received date.';
+              }
+              return null;
+            },
+            readOnly: true,
+            onTap: () async {
+              final date = await showDatePicker(
+                context: context,
+                firstDate: DateTime(now.year - 1, now.month, now.day),
+                lastDate: DateTime(now.year + 10, now.month, now.day),
+                initialDate: _receivedDate,
+              );
+              if (date != null) {
+                setState(() {
+                  _receivedDate = date;
+                  _hasPickedReceivedDate = true;
+                });
+              }
+            },
+            style: GoogleFonts.inter(
+              color: const Color.fromARGB(255, 211, 211, 211),
+              fontSize: 15,
+              fontWeight: FontWeight.w500,
+            ),
+            decoration: InputDecoration(
+              suffixIcon: const Icon(Icons.calendar_month_rounded),
+              hintText:
+                  '${_receivedDate.year}/${_receivedDate.month}/${_receivedDate.day}',
+              hintStyle: TextStyle(
+                fontSize: 14,
+                color: _hasPickedReceivedDate
                     ? const Color.fromARGB(255, 211, 211, 211)
                     : const Color.fromARGB(110, 255, 255, 255),
               ),
