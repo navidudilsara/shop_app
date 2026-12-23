@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shop_app/models/categories.dart';
 import 'package:shop_app/models/item.dart';
@@ -20,8 +21,16 @@ class ItemWidget extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(22),
-          color: const Color.fromARGB(90, 46, 68, 75),
+          color: const Color.fromARGB(255, 45, 48, 48),
           border: BoxBorder.all(color: const Color.fromARGB(255, 46, 68, 75)),
+          boxShadow: [
+            const BoxShadow(
+              color: Colors.black38,
+              offset: Offset(-3, 5),
+              spreadRadius: 1,
+              blurRadius: 6,
+            ),
+          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -98,6 +107,14 @@ class ItemWidget extends StatelessWidget {
                       border: Border.all(
                         color: const Color.fromARGB(78, 213, 215, 216),
                       ),
+                      boxShadow: [
+                        const BoxShadow(
+                          color: Colors.black38,
+                          offset: Offset(-3, 3),
+                          spreadRadius: 0,
+                          blurRadius: 6,
+                        ),
+                      ],
                     ),
                     child: InkWell(
                       onTap: () async {

@@ -4,7 +4,9 @@ import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:path_provider/path_provider.dart%20';
 import 'package:shop_app/models/item.dart';
+import 'package:path/path.dart' as path;
 
 class ImageInput extends StatefulWidget {
   const ImageInput({super.key, required this.onPickImage, this.image});
@@ -51,14 +53,36 @@ class _ImageInputState extends State<ImageInput> {
       ],
     );
 
+    final appDir = await getApplicationDocumentsDirectory();
+    final imageDir = Directory(path.join(appDir.path, 'images'));
+    if (!(await imageDir.exists())) {
+      await imageDir.create(recursive: true);
+    }
+
     if (croppedImage == null) {
       return;
     }
 
-    hasPickedImage = true;
+    final croppedFile = File(croppedImage.path);
+
+    if (!await croppedFile.exists() || await croppedFile.length() == 0) {
+      return;
+    }
+
+    final ext = path.extension(croppedFile.path).isNotEmpty
+        ? path.extension(croppedFile.path)
+        : '.jpg';
+
+    final imagePath = path.join(
+      imageDir.path,
+      '${DateTime.now().millisecondsSinceEpoch}$ext',
+    );
+
+    final savedImage = await croppedFile.copy(imagePath);
 
     setState(() {
-      _image = File(croppedImage.path);
+      hasPickedImage = true;
+      _image = File(savedImage.path);
       widget.onPickImage(_image!);
     });
   }
