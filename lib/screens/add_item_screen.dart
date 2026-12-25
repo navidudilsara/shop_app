@@ -28,7 +28,7 @@ class _AddItemScreenState extends State<AddItemScreen> {
   }
 
   void _onNameSaved(String? name) {
-    _name = name;
+    _name = name!.trim();
   }
 
   void _onPriceModelSaved(PriceModel? model) {
@@ -63,26 +63,20 @@ class _AddItemScreenState extends State<AddItemScreen> {
           image: _image!,
           priceModel: _priceModel!,
           category: _itemCategory!,
-          // wholesalePrice: _wholesalePrice!,
-          // retailPrice: _retailPrice!,
-          // expireDate: _expireDate!,
         );
 
-        final appDir = await syspaths.getApplicationDocumentsDirectory();
-        final fileName = path.basename(_item!.image.path);
-        final copiedImage = await _item!.image.copy('${appDir.path}/$fileName');
+        // final appDir = await syspaths.getApplicationDocumentsDirectory();
+        // final fileName = path.basename(_item!.image.path);
+        // final copiedImage = await _item!.image.copy('${appDir.path}/$fileName');
 
         final shopDb = ShopDatabase();
         final db = await shopDb.database;
         await db.insert('items', {
           'id': _item!.id,
-          'imagePath': copiedImage.path,
+          'imagePath': _image!.path,
           'name': _item!.name,
           'priceModel': _item!.priceModel.name,
           'category': _item!.category.name,
-          // 'wholesalePrice': _item!.wholesalePrice,
-          // 'retailPrice': _item!.retailPrice,
-          // 'expireDate': _item!.expireDate.toIso8601String(),
         });
 
         if (!mounted) {

@@ -63,14 +63,15 @@ class _ImageInputState extends State<ImageInput> {
       return;
     }
 
-    final croppedFile = File(croppedImage.path);
+    final croppedImageFile = File(croppedImage.path);
 
-    if (!await croppedFile.exists() || await croppedFile.length() == 0) {
+    if (!await croppedImageFile.exists() ||
+        await croppedImageFile.length() == 0) {
       return;
     }
 
-    final ext = path.extension(croppedFile.path).isNotEmpty
-        ? path.extension(croppedFile.path)
+    final ext = path.extension(croppedImageFile.path).isNotEmpty
+        ? path.extension(croppedImageFile.path)
         : '.jpg';
 
     final imagePath = path.join(
@@ -78,11 +79,11 @@ class _ImageInputState extends State<ImageInput> {
       '${DateTime.now().millisecondsSinceEpoch}$ext',
     );
 
-    final savedImage = await croppedFile.copy(imagePath);
+    final savedImage = await croppedImageFile.copy(imagePath);
 
     setState(() {
       hasPickedImage = true;
-      _image = File(savedImage.path);
+      _image = savedImage;
       widget.onPickImage(_image!);
     });
   }
@@ -346,6 +347,142 @@ class _ItemCategoryDropdownState extends State<ItemCategoryDropdown> {
   }
 }
 
+class QuantityInputField extends StatefulWidget {
+  const QuantityInputField({super.key, required this.onQuantitySaved});
+
+  final void Function(String?) onQuantitySaved;
+
+  @override
+  State<QuantityInputField> createState() => _QuantityInputFieldState();
+}
+
+class _QuantityInputFieldState extends State<QuantityInputField> {
+  final _quantityController = TextEditingController(text: '0');
+
+  @override
+  void dispose() {
+    super.dispose();
+    _quantityController.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 15),
+          child: Text(
+            'Quantity',
+            style: GoogleFonts.plusJakartaSans(
+              color: const Color.fromARGB(255, 211, 211, 211),
+              fontSize: 17,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 15),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AspectRatio(
+                  aspectRatio: 1,
+                  child: IconButton(
+                    onPressed: () {
+                      double? value = double.tryParse(_quantityController.text);
+                      if (value == null || value.isNegative) {
+                        _quantityController.text = '0';
+                        return;
+                      }
+                      if (value % 1 != 0) {
+                        _quantityController.text = value.truncate().toString();
+                        return;
+                      }
+                      _quantityController.text = ((value - 1).round())
+                          .toString();
+                    },
+                    icon: const Icon(Icons.remove, color: Color(0xFFE0F2FE)),
+                    style: IconButton.styleFrom(
+                      backgroundColor: const Color(0xFF243447),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadiusGeometry.circular(10),
+                        side: const BorderSide(
+                          width: 1.5,
+                          color: Color(0xFF4B6B88),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TextFormField(
+                    maxLines: 1,
+                    controller: _quantityController,
+                    keyboardType: TextInputType.number,
+                    onSaved: widget.onQuantitySaved,
+                    validator: (value) {
+                      if (value == null ||
+                          value.isEmpty ||
+                          int.tryParse(value) == null ||
+                          int.tryParse(value)! <= 0) {
+                        return '';
+                      }
+                      return null;
+                    },
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.inter(
+                      color: const Color.fromARGB(255, 211, 211, 211),
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    decoration: const InputDecoration(
+                      errorStyle: TextStyle(height: 0, fontSize: 0),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                AspectRatio(
+                  aspectRatio: 1,
+                  child: IconButton(
+                    onPressed: () {
+                      double? value = double.tryParse(_quantityController.text);
+                      if (value == null || value.isNegative) {
+                        _quantityController.text = '0';
+                        return;
+                      }
+                      if (value % 1 != 0) {
+                        _quantityController.text = value.ceil().toString();
+                        return;
+                      }
+                      _quantityController.text = ((value + 1).round())
+                          .toString();
+                    },
+                    icon: const Icon(Icons.add, color: Color(0xFFE0F2FE)),
+                    style: IconButton.styleFrom(
+                      backgroundColor: const Color(0xFF243447),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadiusGeometry.circular(10),
+                        side: const BorderSide(
+                          width: 1.5,
+                          color: Color(0xFF4B6B88),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class WholesaleInputField extends StatelessWidget {
   const WholesaleInputField({
     super.key,
@@ -383,7 +520,7 @@ class WholesaleInputField extends StatelessWidget {
                   value.isEmpty ||
                   int.tryParse(value) == null ||
                   int.tryParse(value)! <= 0) {
-                return 'Enter a valid number.';
+                return 'Enter a valid price.';
               }
               return null;
             },
@@ -459,7 +596,7 @@ class RetailInputField extends StatelessWidget {
                   value.isEmpty ||
                   int.tryParse(value) == null ||
                   int.tryParse(value)! <= 0) {
-                return 'Enter a valid number.';
+                return 'Enter a valid price.';
               }
               return null;
             },
