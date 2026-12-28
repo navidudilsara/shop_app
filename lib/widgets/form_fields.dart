@@ -393,6 +393,9 @@ class _QuantityInputFieldState extends State<QuantityInputField> {
                   child: IconButton(
                     onPressed: () {
                       double? value = double.tryParse(_quantityController.text);
+                      if (value == 0) {
+                        return;
+                      }
                       if (value == null || value.isNegative) {
                         _quantityController.text = '0';
                         return;
@@ -702,7 +705,7 @@ class _ExpireDatePickerState extends State<ExpireDatePicker> {
             decoration: InputDecoration(
               suffixIcon: const Icon(Icons.calendar_month_rounded),
               hintText:
-                  '${_expireDate.year + 1}/${_expireDate.month}/${_expireDate.day}',
+                  '${_expireDate.year}/${_expireDate.month}/${_expireDate.day}',
               hintStyle: TextStyle(
                 fontSize: 14,
                 color: _hasPickedExpireDate

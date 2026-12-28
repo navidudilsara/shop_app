@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:shop_app/databases/shop_database.dart';
 import 'package:shop_app/models/item.dart';
+import 'package:shop_app/models/stock.dart';
 import 'package:shop_app/widgets/stock_widget.dart';
 
 class StockScreen extends StatefulWidget {
@@ -15,6 +16,8 @@ class StockScreen extends StatefulWidget {
 class _StockScreenState extends State<StockScreen> {
   bool _isLoading = true;
   List<Item> _itemList = [];
+  List<Stock> _stockList = [];
+  final List<Item> _itemsWithStocks = [];
 
   PriceModel _rowPriceModel(String priceModelName) {
     if (priceModelName == 'unit') {
@@ -41,9 +44,10 @@ class _StockScreenState extends State<StockScreen> {
   void itemsList() async {
     final shopDb = ShopDatabase();
     final db = await shopDb.database;
-    final rows = await db.query('items');
+    final itemMap = await db.query('items');
+    final stockMap = await db.query('stock');
 
-    _itemList = rows.map((row) {
+    _itemList = itemMap.map((row) {
       return Item(
         id: row['id'] as String,
         name: row['name'] as String,
@@ -52,6 +56,23 @@ class _StockScreenState extends State<StockScreen> {
         category: _rowItemCategory(row['category'] as String),
       );
     }).toList();
+
+    _stockList = stockMap.map((row) {
+      return Stock(
+        item: _itemList.firstWhere((item) {
+          return item.id == row['itemId'] as String;
+        }),
+        quantity: row['quantity'] as int,
+        wholesalePrice: row['wholesalePrice'] as int,
+        retailPrice: row['retailPrice'] as int,
+        receivedDate: DateTime.tryParse(row['receivedDate'] as String)!,
+        expireDate: DateTime.tryParse(row['expireDate'] as String)!,
+      );
+    }).toList();
+
+    for (final stock in _stockList) {
+      _itemsWithStocks.add(stock.item);
+    }
 
     if (!mounted) {
       return;
@@ -69,20 +90,24 @@ class _StockScreenState extends State<StockScreen> {
 
   @override
   Widget build(BuildContext context) {
+    List<Item> itemsWithStocksSet = _itemsWithStocks.toSet().toList();
+
     Widget content = const Center(child: CircularProgressIndicator());
 
     if (!_isLoading) {
       content = ListView.builder(
-        itemCount: _itemList.length,
+        itemCount: itemsWithStocksSet.length,
         itemBuilder: (ctx, index) {
-          return StockWidget(item: _itemList[index]);
+          return StockWidget(
+            item: itemsWithStocksSet[index],
+            stockList: _stockList,
+          );
         },
       );
     }
 
     return Scaffold(
       appBar: AppBar(title: const Text('Stock')),
-
       body: content,
     );
   }
