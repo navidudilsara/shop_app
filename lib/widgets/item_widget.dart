@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shop_app/models/categories.dart';
 import 'package:shop_app/models/item.dart';
 import 'package:shop_app/screens/add_stock_screen.dart';
 import 'package:shop_app/screens/item_edit_screen.dart';
+import 'package:shop_app/widgets/category_label.dart';
 
 class ItemWidget extends StatelessWidget {
   const ItemWidget({
@@ -159,46 +159,12 @@ class ItemWidget extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       maxLines: 1,
                       style: GoogleFonts.plusJakartaSans(
-                        fontSize: 16,
+                        fontSize: 20,
                         fontWeight: FontWeight.w700,
                         color: const Color(0xFFEAE7F2),
                       ),
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10),
-                        color: const Color.fromARGB(183, 74, 77, 78),
-                        border: Border.all(
-                          color: const Color.fromARGB(78, 154, 155, 156),
-                        ),
-                      ),
-                      child: Row(
-                        spacing: 4,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Categories.categoryIconList[item.category],
-                            color: const Color.fromARGB(200, 208, 216, 223),
-                            size: 16,
-                          ),
-                          Text(
-                            overflow: TextOverflow.ellipsis,
-                            maxLines: 1,
-                            item.category.name.toUpperCase(),
-                            style: GoogleFonts.inter(
-                              fontSize: 9,
-                              fontWeight: FontWeight.w600,
-                              color: const Color.fromARGB(200, 208, 216, 223),
-                              height: 1,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                    CategoryLabel(category: item.category),
                   ],
                 ),
               ),

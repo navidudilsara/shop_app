@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shop_app/models/item.dart';
 import 'package:shop_app/widgets/form_fields.dart';
-import 'package:path/path.dart' as path;
-import 'package:path_provider/path_provider.dart' as syspaths;
+// import 'package:path/path.dart' as path;
+// import 'package:path_provider/path_provider.dart' as syspaths;
 import 'package:shop_app/databases/shop_database.dart';
 
 class AddItemScreen extends StatefulWidget {

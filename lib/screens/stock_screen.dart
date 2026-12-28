@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:shop_app/databases/shop_database.dart';
 import 'package:shop_app/models/item.dart';
-import 'package:shop_app/widgets/item_widget.dart';
+import 'package:shop_app/widgets/stock_widget.dart';
 
 class StockScreen extends StatefulWidget {
   const StockScreen({super.key});
@@ -13,19 +13,50 @@ class StockScreen extends StatefulWidget {
 }
 
 class _StockScreenState extends State<StockScreen> {
-  List<Map> _items = [];
   bool _isLoading = true;
+  List<Item> _itemList = [];
+
+  PriceModel _rowPriceModel(String priceModelName) {
+    if (priceModelName == 'unit') {
+      return PriceModel.unit;
+    }
+    if (priceModelName == 'weight') {
+      return PriceModel.weight;
+    }
+    if (priceModelName == 'volume') {
+      return PriceModel.volume;
+    }
+    return PriceModel.unit;
+  }
+
+  ItemCategory _rowItemCategory(String itemCategoryName) {
+    return switch (itemCategoryName) {
+      'sweets' => ItemCategory.sweets,
+      'biscuits' => ItemCategory.biscuits,
+      'vegetables' => ItemCategory.vegetables,
+      _ => ItemCategory.sweets,
+    };
+  }
 
   void itemsList() async {
     final shopDb = ShopDatabase();
     final db = await shopDb.database;
     final rows = await db.query('items');
 
+    _itemList = rows.map((row) {
+      return Item(
+        id: row['id'] as String,
+        name: row['name'] as String,
+        image: File(row['imagePath'] as String),
+        priceModel: _rowPriceModel(row['priceModel'] as String),
+        category: _rowItemCategory(row['category'] as String),
+      );
+    }).toList();
+
     if (!mounted) {
       return;
     }
     setState(() {
-      _items = rows;
       _isLoading = false;
     });
   }
@@ -38,63 +69,14 @@ class _StockScreenState extends State<StockScreen> {
 
   @override
   Widget build(BuildContext context) {
-    List itemsList = _items;
-
     Widget content = const Center(child: CircularProgressIndicator());
+
     if (!_isLoading) {
-      content = Expanded(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final itemWidth = constraints.maxWidth * 0.65;
-
-            return ListView.builder(
-              padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
-              scrollDirection: Axis.horizontal,
-              itemCount: itemsList.length,
-              itemBuilder: (context, index) {
-                PriceModel? priceModel;
-                if (itemsList[index]['priceModel'] == 'unit') {
-                  priceModel = PriceModel.unit;
-                }
-                if (itemsList[index]['priceModel'] == 'weight') {
-                  priceModel = PriceModel.weight;
-                }
-                if (itemsList[index]['priceModel'] == 'volume') {
-                  priceModel = PriceModel.volume;
-                }
-                if (itemsList[index]['priceModel'] == 'fraction') {
-                  priceModel = PriceModel.fraction;
-                }
-
-                ItemCategory? itemCategory;
-
-                if (itemsList[index]['category'] == 'sweets') {
-                  itemCategory = ItemCategory.sweets;
-                }
-                if (itemsList[index]['category'] == 'vegetables') {
-                  itemCategory = ItemCategory.vegetables;
-                }
-                if (itemsList[index]['category'] == 'biscuits') {
-                  itemCategory = ItemCategory.biscuits;
-                }
-
-                Item item = Item(
-                  name: itemsList[index]['name'],
-                  image: File(itemsList[index]['imagePath']),
-                  priceModel: priceModel!,
-                  category: itemCategory!,
-                );
-                return SizedBox(
-                  width: itemWidth,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: ItemWidget(item: item, updateItemsScreen: () {}),
-                  ),
-                );
-              },
-            );
-          },
-        ),
+      content = ListView.builder(
+        itemCount: _itemList.length,
+        itemBuilder: (ctx, index) {
+          return StockWidget(item: _itemList[index]);
+        },
       );
     }
 
