@@ -3,14 +3,19 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shop_app/models/item.dart';
 import 'package:shop_app/models/stock.dart';
 import 'package:shop_app/widgets/category_label.dart';
-import 'package:shop_app/widgets/stock_details.dart';
+import 'package:shop_app/widgets/stock_details_card.dart';
 
-class StockWidget extends StatelessWidget {
+class StockWidget extends StatefulWidget {
   const StockWidget({super.key, required this.item, required this.stockList});
 
   final Item item;
   final List<Stock> stockList;
 
+  @override
+  State<StockWidget> createState() => _StockWidgetState();
+}
+
+class _StockWidgetState extends State<StockWidget> {
   int daysToExpire(DateTime expireDate) {
     DateTime today = DateTime.now();
     DateTime todayDate = DateTime(today.year, today.month, today.day);
@@ -27,8 +32,8 @@ class StockWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    List<Stock> availableStockList = stockList.where((stock) {
-      return item.id == stock.item.id;
+    List<Stock> availableStockList = widget.stockList.where((stock) {
+      return widget.item.id == stock.item.id;
     }).toList();
 
     bool isMultipleStocks = false;
@@ -50,16 +55,16 @@ class StockWidget extends StatelessWidget {
     }
 
     String? perPriceText;
-    if (item.priceModel == PriceModel.unit) {
+    if (widget.item.priceModel == PriceModel.unit) {
       perPriceText = 'item(s)';
     }
-    if (item.priceModel == PriceModel.weight) {
+    if (widget.item.priceModel == PriceModel.weight) {
       perPriceText = 'kg';
     }
-    if (item.priceModel == PriceModel.volume) {
+    if (widget.item.priceModel == PriceModel.volume) {
       perPriceText = 'L';
     }
-    if (item.priceModel == PriceModel.fraction) {
+    if (widget.item.priceModel == PriceModel.fraction) {
       perPriceText = '1/1';
     }
 
@@ -117,7 +122,7 @@ class StockWidget extends StatelessWidget {
               ),
             ],
           ),
-          child: Image.file(item.image, width: 75, height: 75),
+          child: Image.file(widget.item.image, width: 75, height: 75),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -125,7 +130,7 @@ class StockWidget extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                item.name,
+                widget.item.name,
                 style: GoogleFonts.plusJakartaSans(
                   color: const Color(0xFFF2EEF4),
                   fontWeight: FontWeight.bold,
@@ -135,7 +140,7 @@ class StockWidget extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 10),
-              CategoryLabel(category: item.category),
+              CategoryLabel(category: widget.item.category),
             ],
           ),
         ),
@@ -144,120 +149,64 @@ class StockWidget extends StatelessWidget {
       ],
     );
 
-    Widget stockDetails = Container(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-      decoration: BoxDecoration(
-        color: const Color(0xFF353C3F),
-        border: const Border(
-          left: BorderSide(color: Color(0xFFD3BFFF), width: 3),
-        ),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: StockDetails(
-        stock: availableStockList[0],
-        perPriceText: perPriceText!,
-        isExpired: isExpired(availableStockList[0].expireDate),
-        daysToExpire: daysToExpire(availableStockList[0].expireDate),
-      ),
+    // Widget stockDetails = InkWell(
+    //   onTap: () {
+    //     _showEditDelete(context);
+    //   },
+    //   child: Container(
+    //     padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+    //     decoration: BoxDecoration(
+    //       color: const Color(0xFF353C3F),
+    //       border: const Border(
+    //         left: BorderSide(color: Color(0xFFD3BFFF), width: 3),
+    //       ),
+    //       borderRadius: BorderRadius.circular(12),
+    //       boxShadow: [
+    //         const BoxShadow(
+    //           color: Colors.black12,
+    //           offset: Offset(-3, 5),
+    //           spreadRadius: 3,
+    //           blurRadius: 8,
+    //         ),
+    //       ],
+    //     ),
+    //     child: StockDetails(
+    //       stock: availableStockList[0],
+    //       perPriceText: perPriceText!,
+    //       isExpired: isExpired(availableStockList[0].expireDate),
+    //       daysToExpire: daysToExpire(availableStockList[0].expireDate),
+    //     ),
+    //   ),
+    // );
+
+    final int listLength = availableStockList.length;
+
+    List<Widget> multipleStockDetails = List.generate(
+      availableStockList.length,
+      (index) {
+        return StockDetailsCard(
+          index: index,
+          listLength: listLength,
+          stock: availableStockList[index],
+          perPriceText: perPriceText!,
+          isExpired: isExpired(availableStockList[index].expireDate),
+          daysToExpire: daysToExpire(availableStockList[index].expireDate),
+        );
+      },
     );
-
-    List<Widget>
-    multipleStockDetails = List.generate(availableStockList.length, (index) {
-      return Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-            decoration: BoxDecoration(
-              color: const Color(0xFF353C3F),
-              border: Border(
-                left: BorderSide(
-                  color: daysToExpire(availableStockList[index].expireDate) <= 0
-                      ? const Color(0xFFFF6B6B)
-                      : daysToExpire(availableStockList[index].expireDate) < 7
-                      ? const Color(0xFFFFA866)
-                      : index == 0
-                      ? const Color(0xFFD3BFFF)
-                      : const Color(0xFF7D8A90),
-                  width: 3,
-                ),
-              ),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Column(
-              spacing: 8,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      daysToExpire(availableStockList[index].expireDate) < 1
-                          ? 'Expired, do not sell'
-                          : daysToExpire(availableStockList[index].expireDate) <
-                                7
-                          ? 'Expiring soon'
-                          : index == 0
-                          ? 'Older, sell first'
-                          : 'Newer',
-                      style: GoogleFonts.plusJakartaSans(
-                        color:
-                            daysToExpire(availableStockList[index].expireDate) <
-                                1
-                            ? const Color(0xFFFF6B6B)
-                            : daysToExpire(
-                                    availableStockList[index].expireDate,
-                                  ) <
-                                  7
-                            ? const Color(0xFFFFA866)
-                            : index == 0
-                            ? const Color(0xFFD3BFFF)
-                            : const Color(0xFF7D8A90),
-
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const Spacer(),
-                    Text(
-                      '${availableStockList[index].quantity} $perPriceText left',
-                      style: GoogleFonts.plusJakartaSans(
-                        decoration:
-                            daysToExpire(
-                                  availableStockList[index].expireDate,
-                                ) <=
-                                0
-                            ? TextDecoration.lineThrough
-                            : TextDecoration.none,
-                        decorationThickness: 2,
-                        color: index == 0
-                            ? const Color(0xFFD3BFFF)
-                            : const Color(0xFF7D8A90),
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-                StockDetails(
-                  stock: availableStockList[index],
-                  perPriceText: perPriceText!,
-                  isExpired: isExpired(availableStockList[index].expireDate),
-                  daysToExpire: daysToExpire(
-                    availableStockList[index].expireDate,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (index + 1 != availableStockList.length)
-            const SizedBox(height: 15),
-        ],
-      );
-    });
 
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF2B2F31),
+        color: const Color(0xFF12343B),
         borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          const BoxShadow(
+            color: Colors.black26,
+            offset: Offset(-3, 5),
+            spreadRadius: 3,
+            blurRadius: 8,
+          ),
+        ],
       ),
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -265,7 +214,7 @@ class StockWidget extends StatelessWidget {
         children: [
           itemDetails,
           const SizedBox(height: 16),
-          if (isMultipleStocks) ...multipleStockDetails else stockDetails,
+          ...multipleStockDetails,
         ],
       ),
     );
